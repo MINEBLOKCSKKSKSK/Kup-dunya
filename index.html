@@ -1,0 +1,311 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Küp Dünya</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Küp Dünya, Türkçe arayüzlü, blok tabanlı özgün bir 3D dünya oyunu. Tek oyunculu ya da ortak dünyada çok oyunculu olarak blok kırılır, yapı kurulur, eşya üretilir ve sohbet edilir. Hayatta kalma ve yaratıcı mod, gün döngüsü, gün batımı ve dokunmatik kontroller vardır.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+
+<canvas id="game"></canvas>
+
+<div id="hud" hidden>
+  <div id="top-left">
+    <div id="mode-lbl"></div>
+    <div id="clock"></div>
+    <div id="weather-lbl"></div>
+    <div id="armor-lbl"></div>
+  </div>
+  <div id="fps" hidden></div>
+  <div id="cross"></div>
+  <div id="tname"></div>
+  <div id="progress" hidden><div id="progress-fill"></div></div>
+  <div id="msg"></div>
+  <div id="selname"></div>
+  <div id="bars">
+    <div id="air" hidden><div id="air-fill"></div></div>
+    <div class="bars-row">
+      <div class="bar"><span>Can</span><div class="track"><div id="hp-fill" class="fill hp"></div></div><b id="hp-txt">20</b></div>
+      <div class="bar"><span>Açlık</span><div class="track"><div id="food-fill" class="fill food"></div></div><b id="food-txt">20</b></div>
+    </div>
+  </div>
+  <div id="hotbar"></div>
+  <button id="t-phone-pc" class="tpill" type="button">Telefon (P)</button>
+  <div id="xpbar"><div id="xpbar-in"><div class="track"><div id="xp-fill" class="fill xp" style="width:0"></div></div><b id="lvl-txt">0</b></div></div>
+</div>
+
+<div id="chat" hidden>
+  <div id="chat-log"></div>
+  <form id="chat-form" hidden><input id="chat-input" maxlength="200" placeholder="Mesaj ya da /komut" autocomplete="off"><button type="submit">Gönder</button></form>
+</div>
+
+<div id="flare" hidden></div>
+<div id="under" hidden></div>
+<div id="hurt"></div>
+
+<div id="touch" hidden>
+  <div id="look-zone"></div>
+  <div id="joy"><div id="joy-knob"></div></div>
+  <div id="t-actions">
+    <button id="t-down" class="tbtn" type="button" hidden>İn</button>
+    <button id="t-fly" class="tbtn" type="button" hidden>Uç</button>
+    <button id="t-use" class="tbtn" type="button">Koy</button>
+    <button id="t-atk" class="tbtn" type="button">Kır</button>
+    <button id="t-sprint" class="tbtn" type="button">Koş</button>
+    <button id="t-jump" class="tbtn" type="button">Zıpla</button>
+  </div>
+  <div id="t-top">
+    <button id="t-chat" class="tpill" type="button">Sohbet</button>
+    <button id="t-view" class="tpill" type="button">Bakış</button>
+    <button id="t-phone" class="tpill" type="button">Telefon</button>
+    <button id="t-inv" class="tpill" type="button">Envanter</button>
+    <button id="t-craft" class="tpill" type="button">Üretim</button>
+    <button id="t-menu" class="tpill" type="button">Menü</button>
+  </div>
+</div>
+
+<section id="scr-main" class="screen mc" hidden>
+  <div class="menu">
+    <div class="title">
+      <h1 class="logo">KÜP DÜNYA</h1>
+      <p id="splash" class="splash"></p>
+    </div>
+    <div class="menu-list">
+      <button type="button" class="mbtn primary" data-act="single">Tek Oyunculu</button>
+      <button type="button" class="mbtn" data-act="multi">Çok Oyunculu</button>
+      <button type="button" class="mbtn" data-act="settings">Ayarlar</button>
+      <button type="button" class="mbtn" data-act="quit">Oyundan Çık</button>
+    </div>
+  </div>
+  <p class="ver">Küp Dünya 1.21</p>
+</section>
+
+<section id="scr-worlds" class="screen" hidden>
+  <div class="panel">
+    <h2>Tek Oyunculu</h2>
+    <div id="world-list" class="list"></div>
+    <div class="row">
+      <button type="button" class="primary" data-act="newworld">Yeni Dünya Oluştur</button>
+      <button type="button" data-act="back-main">Geri</button>
+    </div>
+  </div>
+</section>
+
+<section id="scr-multi" class="screen" hidden>
+  <div class="panel">
+    <h2>Çok Oyunculu</h2>
+    <p class="muted">Bu sayfayı açan herkes aynı ortak dünyada oynar. Arkadaşını sayfanın Paylaş menüsünden davet et.</p>
+    <label>Oyuncu adın<input id="mp-name" maxlength="16" placeholder="Oyuncu"></label>
+    <fieldset>
+      <legend>Oyun modu</legend>
+      <label class="radio"><input type="radio" name="mpmode" value="survival" checked> Hayatta Kalma</label>
+      <label class="radio"><input type="radio" name="mpmode" value="creative"> Yaratıcı Mod</label>
+    </fieldset>
+    <p id="mp-status" class="bad"></p>
+    <div class="row">
+      <button type="button" class="primary" data-act="mpjoin">Dünyaya Katıl</button>
+      <button type="button" data-act="back-main">Geri</button>
+    </div>
+  </div>
+</section>
+
+<section id="scr-players" class="screen" hidden>
+  <div class="panel">
+    <h2>Oyuncular ve Arkadaşlar</h2>
+    <div id="player-list" class="list"></div>
+    <div class="row"><button type="button" class="primary" data-act="players-back">Geri</button></div>
+  </div>
+</section>
+
+<section id="scr-new" class="screen mc dirt" hidden>
+  <div class="nw">
+    <h2>Yeni Dünya Yarat</h2>
+    <label class="nw-field">Dünya Adı<input id="nw-name" class="mc-input" maxlength="32" autocomplete="off"></label>
+    <p id="nw-save" class="hint"></p>
+    <button type="button" id="nw-mode" class="mc-btn blue" data-act="nw-mode"></button>
+    <p id="nw-desc" class="hint center"></p>
+    <button type="button" id="nw-cheats" class="mc-btn" data-act="nw-cheats"></button>
+    <p id="nw-cheatdesc" class="hint center"></p>
+    <button type="button" class="mc-btn" data-act="nw-more">Daha Fazla Dünya Seçeneği...</button>
+    <div id="nw-more" hidden>
+      <label class="nw-field">Tohum (isteğe bağlı)<input id="nw-seed" class="mc-input" maxlength="32" placeholder="Boş bırakırsan rastgele" autocomplete="off"></label>
+      <fieldset>
+        <legend>Dünya türü</legend>
+        <label class="radio"><input type="radio" name="wtype" value="normal" checked> Normal Dünya</label>
+        <label class="radio"><input type="radio" name="wtype" value="flat"> Düz Dünya</label>
+      </fieldset>
+    </div>
+    <div class="nw-foot">
+      <button type="button" class="mc-btn" data-act="create">Yeni Dünya Yarat</button>
+      <button type="button" class="mc-btn" data-act="back-worlds">İptal</button>
+    </div>
+  </div>
+</section>
+
+<section id="scr-settings" class="screen" hidden>
+  <div class="panel">
+    <div class="row between head">
+      <h2>Ayarlar</h2>
+      <button type="button" data-act="settings-back">Kapat</button>
+    </div>
+    <fieldset class="wxset"><legend>Hava durumu (tek oyuncu)</legend><div class="chips" data-chips="weather"></div></fieldset>
+    <label>Shader
+      <select id="st-shader">
+        <option value="klasik">Klasik (en hızlı)</option>
+        <option value="guzel">Güzel (kabartmalı doku, güneş parlaması)</option>
+        <option value="gercekci">Gerçekçi (gölge, sinema ışığı)</option>
+      </select>
+    </label>
+    <label>Grafik kalitesi
+      <select id="st-quality">
+        <option value="dusuk">Düşük</option>
+        <option value="orta">Orta</option>
+        <option value="yuksek">Yüksek (gölgeler açık)</option>
+      </select>
+    </label>
+    <label>Görüş mesafesi: <b id="st-radius-v"></b> chunk
+      <input id="st-radius" type="range" min="2" max="8" step="1">
+    </label>
+    <label>Kare hızı sınırı
+      <select id="st-fps">
+        <option value="30">30 FPS</option>
+        <option value="60">60 FPS</option>
+        <option value="0">Sınırsız</option>
+      </select>
+    </label>
+    <label>Ses düzeyi: <b id="st-vol-v"></b>
+      <input id="st-vol" type="range" min="0" max="1" step="0.05">
+    </label>
+    <label>Müzik düzeyi: <b id="st-mus-v"></b>
+      <input id="st-mus" type="range" min="0" max="1" step="0.05">
+    </label>
+    <label class="check"><input id="st-voice" type="checkbox"> Köylüler sesli konuşsun</label>
+    <label class="check"><input id="st-fpsshow" type="checkbox"> Kare hızını göster</label>
+    <label class="check"><input id="st-autojump" type="checkbox"> Otomatik zıplama</label>
+    <label>Fare hassasiyeti: <b id="st-sens-v"></b>
+      <input id="st-sens" type="range" min="0.3" max="2.5" step="0.1">
+    </label>
+    <div class="row">
+      <button type="button" class="primary" data-act="settings-back">Geri</button>
+    </div>
+  </div>
+</section>
+
+<section id="scr-pause" class="screen" hidden>
+  <div class="panel center">
+    <h2>Oyun Duraklatıldı</h2>
+    <div class="stack">
+      <button type="button" class="primary" data-act="resume">Oyuna Dön</button>
+      <button type="button" data-act="inv">Envanter</button>
+      <button type="button" data-act="craft">Üretim</button>
+      <button type="button" data-act="view">Bakış Açısını Değiştir</button>
+      <button type="button" id="p-players" data-act="players" hidden>Oyuncular ve Arkadaşlar</button>
+      <button type="button" id="p-time" data-act="time">Saat ve Hava Durumu</button>
+      <button type="button" data-act="settings-ingame">Ayarlar</button>
+      <button type="button" data-act="savequit">Kaydet ve Ana Menü</button>
+    </div>
+  </div>
+</section>
+
+<section id="scr-time" class="screen" hidden>
+  <div class="panel center">
+    <h2>Saat ve Hava</h2>
+    <p class="muted">Günün saati</p>
+    <div class="chips" data-chips="time"></div>
+    <p class="muted">Hava durumu</p>
+    <div class="chips" data-chips="weather"></div>
+    <div class="row"><button type="button" class="primary" data-act="resume">Oyuna Dön</button></div>
+  </div>
+</section>
+
+<section id="scr-inv" class="screen" hidden>
+  <div class="panel wide">
+    <div class="row between head">
+      <h2>Envanter</h2>
+      <button type="button" data-act="close">Kapat</button>
+    </div>
+    <p class="muted" style="margin:6px 0 0">Eşyayı seçmek ve yerleştirmek için bir kutuya tıkla. Alttaki satır kısayollarındır.</p>
+    <h3>Zırh</h3>
+    <div id="armor-row" class="grid"></div>
+    <h3>Çanta</h3>
+    <div id="inv-grid" class="grid"></div>
+    <div id="palette-wrap" hidden>
+      <h3>Yaratıcı Mod Eşyaları</h3>
+      <div id="palette" class="grid pal"></div>
+      <h3>Yaratık çağır</h3>
+      <div id="mob-list"></div>
+    </div>
+  </div>
+  <div id="held" hidden></div>
+</section>
+
+<section id="scr-phone" hidden>
+  <div class="phone">
+    <div class="ph-bar"><span id="ph-clock">12:00</span><b id="ph-title">Telefon</b><button type="button" data-act="phone-close">Kapat</button></div>
+    <div id="ph-body"></div>
+    <div class="ph-bar"><button type="button" id="ph-home">Ana ekran</button></div>
+  </div>
+</section>
+
+<section id="scr-chest" class="screen" hidden>
+  <div class="panel wide">
+    <div class="row between head">
+      <h2>Sandık</h2>
+      <button type="button" data-act="close">Kapat</button>
+    </div>
+    <p class="muted" style="margin:6px 0 0">Bir eşyaya dokun: sandık ile çantan arasında taşınır.</p>
+    <div id="chest-grid" class="grid"></div>
+    <h3>Çantan</h3>
+    <div id="chest-inv" class="grid"></div>
+  </div>
+</section>
+
+<section id="scr-craft" class="screen" hidden>
+  <div class="panel wide">
+    <div class="row between head">
+      <h2>Üretim</h2>
+      <button type="button" data-act="close">Kapat</button>
+    </div>
+    <p id="craft-env" class="muted" style="margin:6px 0 0"></p>
+    <div id="recipes" class="list" style="max-height:60vh"></div>
+  </div>
+</section>
+
+<section id="scr-death" class="screen dead" hidden>
+  <div class="panel center">
+    <h2>Öldün</h2>
+    <p id="death-cause" class="muted"></p>
+    <button type="button" class="primary" data-act="respawn">Yeniden Doğ</button>
+  </div>
+</section>
+
+<section id="scr-loading" class="screen" hidden>
+  <div class="panel center">
+    <h2>Dünya oluşturuluyor…</h2>
+    <p class="muted">Bu birkaç saniye sürebilir.</p>
+  </div>
+</section>
+
+<div id="modal" hidden>
+  <div class="panel">
+    <h2 id="modal-title"></h2>
+    <p id="modal-text" class="muted"></p>
+    <button type="button" id="modal-ok" class="primary">Tamam</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="textures.js"></script>
+<script src="world.js"></script>
+<script src="models.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="extras.js"></script>
+<script src="nature.js"></script>
+<script src="voices.js"></script>
+<script src="phone.js"></script>
+<script src="apps.js"></script>
+<script src="mp.js"></script>
+<script src="ui.js"></script>
+<script src="menu.js"></script>
+<script src="commands.js"></script>
+
+</body></html>
